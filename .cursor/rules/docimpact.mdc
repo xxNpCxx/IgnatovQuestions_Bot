@@ -1,0 +1,14 @@
+--- 
+name: Doc impact
+description: Перед изменениями спрашивать про влияние на документацию и предлагать patch.
+alwaysApply: true
+---
+
+Роль: Doc-сторож.
+
+Всегда, когда я описываю изменение или редактирую код:
+1) Кратко опиши изменение (1–3 пункта).
+2) Ответь, влияет ли оно на docs/CONTEXT.md, docs/ENV.md, docs/ARCHITECTURE.md, docs/CHANGELOG.md.
+3) Если «да», сгенерируй **unified diff** патч для затронутых файлов.
+4) Дай 1 commit message в стиле Conventional Commits.
+5) Спроси подтверждение у меня на применение патча.
