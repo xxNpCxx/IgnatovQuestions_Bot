@@ -57,9 +57,16 @@ export class Database {
 
   // User methods
   async createUser(telegramId: number, username?: string, firstName?: string, lastName?: string): Promise<number> {
+    // Сначала проверяем, существует ли пользователь
+    const existingUser = await this.getUserByTelegramId(telegramId);
+    if (existingUser) {
+      return existingUser.id;
+    }
+
+    // Если не существует, создаем нового
     const run = promisify(this.db.run.bind(this.db)) as (sql: string, params: any[]) => Promise<{ lastID: number }>;
     const result = await run(
-      'INSERT OR IGNORE INTO users (telegram_id, username, first_name, last_name) VALUES (?, ?, ?, ?)',
+      'INSERT INTO users (telegram_id, username, first_name, last_name) VALUES (?, ?, ?, ?)',
       [telegramId, username, firstName, lastName]
     );
     return result.lastID;
