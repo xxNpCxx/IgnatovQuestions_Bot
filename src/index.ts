@@ -1,4 +1,4 @@
-import { Telegraf } from 'telegraf';
+import { Telegraf, Context } from 'telegraf';
 import { Database } from './database/sqlite';
 import { CommandHandlers } from './handlers/commands';
 import { MessageHandlers } from './handlers/messages';
@@ -37,8 +37,11 @@ async function main(): Promise<void> {
     bot.on('callback_query', (ctx) => callbackHandlers.handleCallback(ctx));
 
     // Обработка ошибок
-    bot.catch((err: Error) => {
+    bot.catch((err: unknown, ctx: Context) => {
       console.error('Bot error:', err);
+      if (ctx) {
+        ctx.reply('❌ Произошла ошибка. Попробуйте позже.').catch(console.error);
+      }
     });
 
     // Запуск бота
@@ -56,7 +59,7 @@ async function main(): Promise<void> {
       app.use(bot.webhookCallback('/webhook'));
       
       // Health check endpoint для Render.com
-      app.get('/health', (req: any, res: any) => {
+      app.get('/health', (_req: any, res: any) => {
         res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
       });
 

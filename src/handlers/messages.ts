@@ -41,7 +41,7 @@ export class MessageHandlers {
       }
 
       // Сохраняем вопрос
-      const questionId = await this.db.createQuestion(user.id, questionText, true);
+      await this.db.createQuestion(user.id, questionText, true);
       
       this.commandHandlers.clearUserState(userId);
 
@@ -78,7 +78,7 @@ export class MessageHandlers {
       }
 
       // Сохраняем заявку на консультацию
-      const consultationId = await this.db.createConsultation(user.id, undefined, undefined, detailsText);
+      await this.db.createConsultation(user.id, undefined, undefined, detailsText);
       
       this.commandHandlers.clearUserState(userId);
 

@@ -9,7 +9,9 @@ export class CallbackHandlers {
   }
 
   async handleCallback(ctx: Context): Promise<void> {
-    const callbackData = 'data' in ctx.callbackQuery ? ctx.callbackQuery.data : '';
+    if (!ctx.callbackQuery || !('data' in ctx.callbackQuery)) return;
+    
+    const callbackData = ctx.callbackQuery.data;
     const userId = ctx.from?.id;
 
     if (!userId || !callbackData) return;

@@ -57,36 +57,36 @@ export class Database {
 
   // User methods
   async createUser(telegramId: number, username?: string, firstName?: string, lastName?: string): Promise<number> {
-    const run = promisify(this.db.run.bind(this.db));
+    const run = promisify(this.db.run.bind(this.db)) as (sql: string, params: any[]) => Promise<{ lastID: number }>;
     const result = await run(
       'INSERT OR IGNORE INTO users (telegram_id, username, first_name, last_name) VALUES (?, ?, ?, ?)',
       [telegramId, username, firstName, lastName]
     );
-    return (result as any).lastID;
+    return result.lastID;
   }
 
   async getUserByTelegramId(telegramId: number): Promise<User | null> {
-    const get = promisify(this.db.get.bind(this.db));
+    const get = promisify(this.db.get.bind(this.db)) as (sql: string, params: any[]) => Promise<User | null>;
     return await get('SELECT * FROM users WHERE telegram_id = ?', [telegramId]);
   }
 
   // Question methods
   async createQuestion(userId: number, questionText: string, isAnonymous: boolean = true): Promise<number> {
-    const run = promisify(this.db.run.bind(this.db));
+    const run = promisify(this.db.run.bind(this.db)) as (sql: string, params: any[]) => Promise<{ lastID: number }>;
     const result = await run(
       'INSERT INTO questions (user_id, question_text, is_anonymous) VALUES (?, ?, ?)',
       [userId, questionText, isAnonymous]
     );
-    return (result as any).lastID;
+    return result.lastID;
   }
 
   async getPendingQuestions(): Promise<Question[]> {
-    const all = promisify(this.db.all.bind(this.db));
-    return await all('SELECT * FROM questions WHERE status = "pending" ORDER BY created_at ASC');
+    const all = promisify(this.db.all.bind(this.db)) as (sql: string, params: any[]) => Promise<Question[]>;
+    return await all('SELECT * FROM questions WHERE status = "pending" ORDER BY created_at ASC', []);
   }
 
   async updateQuestionStatus(questionId: number, status: 'answered' | 'rejected', answerText?: string): Promise<void> {
-    const run = promisify(this.db.run.bind(this.db));
+    const run = promisify(this.db.run.bind(this.db)) as (sql: string, params: any[]) => Promise<void>;
     const answeredAt = status === 'answered' ? new Date().toISOString() : null;
     await run(
       'UPDATE questions SET status = ?, answered_at = ?, answer_text = ? WHERE id = ?',
@@ -96,21 +96,21 @@ export class Database {
 
   // Consultation methods
   async createConsultation(userId: number, preferredDate?: string, preferredTime?: string, notes?: string): Promise<number> {
-    const run = promisify(this.db.run.bind(this.db));
+    const run = promisify(this.db.run.bind(this.db)) as (sql: string, params: any[]) => Promise<{ lastID: number }>;
     const result = await run(
       'INSERT INTO consultations (user_id, preferred_date, preferred_time, notes) VALUES (?, ?, ?, ?)',
       [userId, preferredDate, preferredTime, notes]
     );
-    return (result as any).lastID;
+    return result.lastID;
   }
 
   async getPendingConsultations(): Promise<Consultation[]> {
-    const all = promisify(this.db.all.bind(this.db));
-    return await all('SELECT * FROM consultations WHERE status = "pending" ORDER BY created_at ASC');
+    const all = promisify(this.db.all.bind(this.db)) as (sql: string, params: any[]) => Promise<Consultation[]>;
+    return await all('SELECT * FROM consultations WHERE status = "pending" ORDER BY created_at ASC', []);
   }
 
   async updateConsultationStatus(consultationId: number, status: 'confirmed' | 'cancelled', notes?: string): Promise<void> {
-    const run = promisify(this.db.run.bind(this.db));
+    const run = promisify(this.db.run.bind(this.db)) as (sql: string, params: any[]) => Promise<void>;
     const confirmedAt = status === 'confirmed' ? new Date().toISOString() : null;
     await run(
       'UPDATE consultations SET status = ?, confirmed_at = ?, notes = ? WHERE id = ?',

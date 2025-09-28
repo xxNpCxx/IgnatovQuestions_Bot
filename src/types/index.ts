@@ -32,8 +32,8 @@ export interface Consultation {
 export interface BotConfig {
   botToken: string;
   assistantNickname: string;
-  webhookUrl?: string;
-  port?: number;
+  webhookUrl: string | undefined;
+  port: number;
 }
 
 export type BotState = 'idle' | 'waiting_for_question' | 'waiting_for_consultation_details';
