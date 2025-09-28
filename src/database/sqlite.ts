@@ -69,12 +69,22 @@ export class Database {
       'INSERT INTO users (telegram_id, username, first_name, last_name) VALUES (?, ?, ?, ?)',
       [telegramId, username, firstName, lastName]
     );
+    
+    if (!result || typeof result.lastID !== 'number') {
+      throw new Error('Failed to create user: lastID is undefined');
+    }
+    
     return result.lastID;
   }
 
   async getUserByTelegramId(telegramId: number): Promise<User | null> {
-    const get = promisify(this.db.get.bind(this.db)) as (sql: string, params: any[]) => Promise<User | null>;
-    return await get('SELECT * FROM users WHERE telegram_id = ?', [telegramId]);
+    try {
+      const get = promisify(this.db.get.bind(this.db)) as (sql: string, params: any[]) => Promise<User | null>;
+      return await get('SELECT * FROM users WHERE telegram_id = ?', [telegramId]);
+    } catch (error) {
+      console.error('Error getting user by telegram ID:', error);
+      throw new Error('Failed to get user from database');
+    }
   }
 
   // Question methods
@@ -84,21 +94,36 @@ export class Database {
       'INSERT INTO questions (user_id, question_text, is_anonymous) VALUES (?, ?, ?)',
       [userId, questionText, isAnonymous]
     );
+    
+    if (!result || typeof result.lastID !== 'number') {
+      throw new Error('Failed to create question: lastID is undefined');
+    }
+    
     return result.lastID;
   }
 
   async getPendingQuestions(): Promise<Question[]> {
-    const all = promisify(this.db.all.bind(this.db)) as (sql: string, params: any[]) => Promise<Question[]>;
-    return await all('SELECT * FROM questions WHERE status = "pending" ORDER BY created_at ASC', []);
+    try {
+      const all = promisify(this.db.all.bind(this.db)) as (sql: string, params: any[]) => Promise<Question[]>;
+      return await all('SELECT * FROM questions WHERE status = "pending" ORDER BY created_at ASC', []);
+    } catch (error) {
+      console.error('Error getting pending questions:', error);
+      throw new Error('Failed to get pending questions from database');
+    }
   }
 
   async updateQuestionStatus(questionId: number, status: 'answered' | 'rejected', answerText?: string): Promise<void> {
-    const run = promisify(this.db.run.bind(this.db)) as (sql: string, params: any[]) => Promise<void>;
-    const answeredAt = status === 'answered' ? new Date().toISOString() : null;
-    await run(
-      'UPDATE questions SET status = ?, answered_at = ?, answer_text = ? WHERE id = ?',
-      [status, answeredAt, answerText, questionId]
-    );
+    try {
+      const run = promisify(this.db.run.bind(this.db)) as (sql: string, params: any[]) => Promise<void>;
+      const answeredAt = status === 'answered' ? new Date().toISOString() : null;
+      await run(
+        'UPDATE questions SET status = ?, answered_at = ?, answer_text = ? WHERE id = ?',
+        [status, answeredAt, answerText, questionId]
+      );
+    } catch (error) {
+      console.error('Error updating question status:', error);
+      throw new Error('Failed to update question status in database');
+    }
   }
 
   // Consultation methods
@@ -108,21 +133,36 @@ export class Database {
       'INSERT INTO consultations (user_id, preferred_date, preferred_time, notes) VALUES (?, ?, ?, ?)',
       [userId, preferredDate, preferredTime, notes]
     );
+    
+    if (!result || typeof result.lastID !== 'number') {
+      throw new Error('Failed to create consultation: lastID is undefined');
+    }
+    
     return result.lastID;
   }
 
   async getPendingConsultations(): Promise<Consultation[]> {
-    const all = promisify(this.db.all.bind(this.db)) as (sql: string, params: any[]) => Promise<Consultation[]>;
-    return await all('SELECT * FROM consultations WHERE status = "pending" ORDER BY created_at ASC', []);
+    try {
+      const all = promisify(this.db.all.bind(this.db)) as (sql: string, params: any[]) => Promise<Consultation[]>;
+      return await all('SELECT * FROM consultations WHERE status = "pending" ORDER BY created_at ASC', []);
+    } catch (error) {
+      console.error('Error getting pending consultations:', error);
+      throw new Error('Failed to get pending consultations from database');
+    }
   }
 
   async updateConsultationStatus(consultationId: number, status: 'confirmed' | 'cancelled', notes?: string): Promise<void> {
-    const run = promisify(this.db.run.bind(this.db)) as (sql: string, params: any[]) => Promise<void>;
-    const confirmedAt = status === 'confirmed' ? new Date().toISOString() : null;
-    await run(
-      'UPDATE consultations SET status = ?, confirmed_at = ?, notes = ? WHERE id = ?',
-      [status, confirmedAt, notes, consultationId]
-    );
+    try {
+      const run = promisify(this.db.run.bind(this.db)) as (sql: string, params: any[]) => Promise<void>;
+      const confirmedAt = status === 'confirmed' ? new Date().toISOString() : null;
+      await run(
+        'UPDATE consultations SET status = ?, confirmed_at = ?, notes = ? WHERE id = ?',
+        [status, confirmedAt, notes, consultationId]
+      );
+    } catch (error) {
+      console.error('Error updating consultation status:', error);
+      throw new Error('Failed to update consultation status in database');
+    }
   }
 
   close(): void {
