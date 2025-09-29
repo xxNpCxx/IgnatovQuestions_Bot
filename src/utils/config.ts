@@ -8,6 +8,7 @@ export function getBotConfig(): BotConfig {
   const assistantNickname = process.env.BOT_ASSISTANT_NICKNAME;
   const webhookUrl = process.env.WEBHOOK_URL;
   const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+  const targetGroupId = process.env.TARGET_GROUP_ID;
 
   if (!botToken) {
     throw new Error('BOT_TOKEN is required');
@@ -17,11 +18,16 @@ export function getBotConfig(): BotConfig {
     throw new Error('BOT_ASSISTANT_NICKNAME is required');
   }
 
+  if (!targetGroupId) {
+    throw new Error('TARGET_GROUP_ID is required');
+  }
+
   return {
     botToken,
     assistantNickname,
     webhookUrl,
-    port
+    port,
+    targetGroupId
   };
 }
 

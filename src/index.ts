@@ -30,8 +30,8 @@ async function main(): Promise<void> {
     bot.command('consultation', (ctx) => commandHandlers.handleConsultation(ctx));
     bot.command('cancel', (ctx) => commandHandlers.handleCancel(ctx));
 
-    // Регистрируем обработчики сообщений
-    bot.on('text', (ctx) => messageHandlers.handleTextMessage(ctx));
+    // Регистрируем обработчики сообщений (любой тип)
+    bot.on('message', (ctx) => messageHandlers.handleAnyMessage(ctx));
 
     // Регистрируем обработчики callback-кнопок
     bot.on('callback_query', (ctx) => callbackHandlers.handleCallback(ctx));

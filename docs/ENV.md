@@ -3,3 +3,4 @@
 |------------------------|-----|-------|----------------|-------------------------------------------|
 | BOT_TOKEN              | str | yes   | 123:ABC        | Токен бота                                 |
 | BOT_ASSISTANT_NICKNAME | str | yes   | @vas_assistant | Ник ассистента для записи на консультацию |
+| TARGET_GROUP_ID        | str | yes   | @IgnatovMind   | ID/username группы для публикации вопросов |

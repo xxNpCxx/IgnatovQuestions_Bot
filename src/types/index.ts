@@ -34,6 +34,7 @@ export interface BotConfig {
   assistantNickname: string;
   webhookUrl: string | undefined;
   port: number;
+  targetGroupId: string;
 }
 
 export type BotState = 'idle' | 'waiting_for_question' | 'waiting_for_consultation_details';

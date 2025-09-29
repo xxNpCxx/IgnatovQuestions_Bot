@@ -36,7 +36,7 @@ export class CommandHandlers {
       reply_markup: {
         inline_keyboard: [
           [
-            { text: '📝 Задать вопрос', callback_data: 'ask_question' },
+            { text: '📝 Задать анонимный вопрос', callback_data: 'ask_question' },
             { text: '📅 Записаться на консультацию', callback_data: 'book_consultation' }
           ]
         ]
@@ -75,7 +75,7 @@ export class CommandHandlers {
     this.userStates.set(userId, 'waiting_for_question');
 
     await ctx.reply(
-      '📝 Напишите ваш вопрос. Он будет отправлен коучу анонимно.\n\nДля отмены отправьте /cancel',
+      '✍🏼 Напишите свой вопрос \n\nТакже можно отправлять голосовые сообщения, кружочки, фото, видео или стикеры\n\n❗️ Бот не публикует аккаунты авторов и не передает личные данные.\n\nДля отмены отправьте /cancel',
       { reply_markup: { remove_keyboard: true } }
     );
   }
