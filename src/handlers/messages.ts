@@ -62,21 +62,34 @@ export class MessageHandlers {
       const message = ctx.message;
       if (!message || !ctx.chat) return;
 
+      const { targetGroupId } = getBotConfig();
+
+      // Заголовок, который хотим добавить
+      const header = '🆕 Новый анонимный вопрос от пользователя:';
+
       if ('text' in message && message.text) {
+        // Сохраняем текст в БД и отправляем одним сообщением (заголовок + текст)
         const user = await this.db.getUserByTelegramId(userId);
         if (!user) {
           await ctx.reply('❌ Ошибка: пользователь не найден. Используйте /start для регистрации.');
           return;
         }
         await this.db.createQuestion(user.id, message.text, true);
+        await ctx.telegram.sendMessage(targetGroupId, `${header}\n\n${message.text}`);
+      } else if ('photo' in message || 'video' in message || 'document' in message || 'audio' in message || 'animation' in message) {
+        // Для медиа с поддержкой подписи используем copyMessage с новой caption
+        const caption = 'caption' in message && message.caption ? `${header}\n\n${message.caption}` : header;
+        await ctx.telegram.copyMessage(
+          targetGroupId,
+          ctx.chat.id,
+          message.message_id,
+          { caption }
+        );
+      } else {
+        // Для типов без подписи (например, voice, video_note) отправим два сообщения
+        await ctx.telegram.sendMessage(targetGroupId, header);
+        await ctx.telegram.copyMessage(targetGroupId, ctx.chat.id, message.message_id);
       }
-
-      const { targetGroupId } = getBotConfig();
-      await ctx.telegram.copyMessage(
-        targetGroupId,
-        ctx.chat.id,
-        message.message_id
-      );
 
       this.commandHandlers.clearUserState(userId);
 
